@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OSINT Google × Central Paragraph — Biodata & Machine Logic</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">◎</div>
+        <div>
+          <h1>OSINT Google × Central Paragraph</h1>
+          <p class="subtitle">Visualisasi Biodata &amp; Machine Logic Inference Workbench</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button id="btn-load-sample" class="btn btn-secondary" title="Muat contoh kasus investigasi">
+          Muat Contoh Kasus
+        </button>
+        <button id="btn-export-json" class="btn btn-secondary" title="Ekspor dossier ke JSON">
+          Ekspor JSON
+        </button>
+        <button id="btn-export-md" class="btn btn-primary" title="Ekspor laporan Markdown">
+          Ekspor Laporan
+        </button>
+        <button id="btn-reset" class="btn btn-danger-ghost" title="Reset semua data">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Workbench -->
+    <main class="workbench">
+      <!-- LEFT COLUMN: Google OSINT Dork Engine + Central Paragraph -->
+      <section class="panel panel-left">
+        <div class="panel-header">
+          <h2>1. Google OSINT Dork Engine</h2>
+          <span class="badge">Search Builder</span>
+        </div>
+
+        <div class="card">
+          <div class="form-grid">
+            <label class="field">
+              <span>Nama Target / Subjek</span>
+              <input id="dork-name" type="text" placeholder="contoh: Budi Santoso" />
+            </label>
+            <label class="field">
+              <span>Username / Handle</span>
+              <input id="dork-username" type="text" placeholder="contoh: budisantoso_id" />
+            </label>
+            <label class="field">
+              <span>Email / Domain</span>
+              <input id="dork-domain" type="text" placeholder="contoh: example.co.id" />
+            </label>
+            <label class="field">
+              <span>Lokasi / Organisasi</span>
+              <input id="dork-org" type="text" placeholder="contoh: Jakarta / PT Nusantara" />
+            </label>
+          </div>
+
+          <div class="dork-presets">
+            <span class="section-label">Preset Dork Google:</span>
+            <div class="chip-row" id="dork-preset-buttons">
+              <button class="chip active" data-preset="all">Semua Jejak</button>
+              <button class="chip" data-preset="social">Media Sosial</button>
+              <button class="chip" data-preset="docs">Dokumen (PDF/DOC)</button>
+              <button class="chip" data-preset="code">GitHub / Tech</button>
+              <button class="chip" data-preset="news">Berita &amp; Artikel</button>
+            </div>
+          </div>
+
+          <div class="dork-output-box">
+            <div class="dork-output-header">
+              <span>Query Google Dork Aktif</span>
+              <div class="dork-actions">
+                <button id="btn-copy-dork" class="btn btn-xs btn-secondary">Salin Query</button>
+                <a id="btn-open-google" class="btn btn-xs btn-primary" href="https://www.google.com" target="_blank" rel="noopener noreferrer">
+                  Buka di Google ↗
+                </a>
+              </div>
+            </div>
+            <code id="dork-query-preview" class="dork-code">Masukkan parameter target untuk membuat query Google OSINT...</code>
+          </div>
+        </div>
+
+        <div class="panel-header mt-16">
+          <h2>2. Central Paragraph (Narasi Pusat)</h2>
+          <span class="badge badge-accent">Auto-Extract</span>
+        </div>
+
+        <div class="card flex-grow-card">
+          <p class="helper-text">
+            Tempel atau tulis paragraf hasil temuan OSINT di sini. Mesin logika akan mengekstrak entitas (email, telepon, @handle, domain, organisasi, lokasi) secara otomatis ke Biodata &amp; Graph.
+          </p>
+          <textarea
+            id="central-paragraph"
+            rows="7"
+            placeholder="Contoh: Budi Santoso (@budisantoso_id) adalah analis keamanan di PT Nusantara Tech, berdomisili di Jakarta. Kontak publik: budi@nusantaratech.co.id atau +62 812-3456-7890. Terkait dengan repositori github.com/budisantoso_id dan publikasi di nusantaratech.co.id."
+          ></textarea>
+
+          <div class="extracted-preview">
+            <div class="extracted-header">
+              <span>Entitas Terdeteksi dari Central Paragraph</span>
+              <button id="btn-sync-paragraph" class="btn btn-xs btn-primary">Sinkronkan ke Biodata &amp; Logic</button>
+            </div>
+            <div id="extracted-entities" class="entity-chips">
+              <span class="muted">Belum ada entitas terdeteksi.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER COLUMN: Interactive Hub-and-Spoke Graph Visualization -->
+      <section class="panel panel-center">
+        <div class="panel-header">
+          <h2>3. Visualisasi Graph &amp; Central Node</h2>
+          <div class="graph-controls">
+            <select id="graph-filter" aria-label="Filter tipe node">
+              <option value="all">Semua Node</option>
+              <option value="identity">Identitas</option>
+              <option value="contact">Kontak &amp; Domain</option>
+              <option value="social">Sosial &amp; Teknis</option>
+              <option value="logic">Aturan Logika</option>
+            </select>
+            <button id="btn-recenter-graph" class="btn btn-xs btn-secondary">Tata Ulang</button>
+          </div>
+        </div>
+
+        <div class="graph-stage" id="graph-stage">
+          <svg id="osint-graph" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <radialGradient id="centralGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <g id="graph-edges"></g>
+            <g id="graph-nodes"></g>
+          </svg>
+
+          <div class="graph-legend">
+            <span><i class="dot dot-central"></i> Central Subject</span>
+            <span><i class="dot dot-identity"></i> Identitas</span>
+            <span><i class="dot dot-contact"></i> Kontak/Domain</span>
+            <span><i class="dot dot-social"></i> Sosial/Handle</span>
+            <span><i class="dot dot-logic"></i> Machine Logic</span>
+          </div>
+        </div>
+
+        <div class="node-inspector card" id="node-inspector">
+          <div class="inspector-title">Inspektor Node</div>
+          <div id="node-inspector-body" class="inspector-body">
+            Klik salah satu node pada graph untuk melihat detail hubungan, sumber data, dan bobot logika.
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Biodata Visualization + Machine Logic Engine -->
+      <section class="panel panel-right">
+        <div class="panel-header">
+          <h2>4. Visualisasi Biodata</h2>
+          <span id="confidence-badge" class="badge badge-score">Confidence: 0%</span>
+        </div>
+
+        <div class="card biodata-card">
+          <div class="bio-hero">
+            <div id="bio-avatar" class="bio-avatar">?</div>
+            <div class="bio-hero-info">
+              <h3 id="bio-display-name">Subjek Belum Dinamai</h3>
+              <p id="bio-display-role" class="muted">Peran / Organisasi belum terisi</p>
+              <div id="bio-display-tags" class="tag-row"></div>
+            </div>
+          </div>
+
+          <div class="bio-fields">
+            <label class="field-inline">
+              <span>Nama Lengkap</span>
+              <input id="bio-name" type="text" placeholder="-" />
+            </label>
+            <label class="field-inline">
+              <span>Alias / Handle</span>
+              <input id="bio-alias" type="text" placeholder="-" />
+            </label>
+            <label class="field-inline">
+              <span>Organisasi / Peran</span>
+              <input id="bio-org" type="text" placeholder="-" />
+            </label>
+            <label class="field-inline">
+              <span>Lokasi</span>
+              <input id="bio-location" type="text" placeholder="-" />
+            </label>
+            <label class="field-inline">
+              <span>Email</span>
+              <input id="bio-email" type="text" placeholder="-" />
+            </label>
+            <label class="field-inline">
+              <span>Telepon</span>
+              <input id="bio-phone" type="text" placeholder="-" />
+            </label>
+            <label class="field-inline">
+              <span>Domain / Website</span>
+              <input id="bio-domain" type="text" placeholder="-" />
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-header mt-16">
+          <h2>5. Machine Logic Engine</h2>
+          <span class="badge badge-logic">Rule Inference</span>
+        </div>
+
+        <div class="card logic-card">
+          <div class="score-meter-wrap">
+            <div class="score-meter-labels">
+              <span>Skor Verifikasi &amp; Korelasi</span>
+              <strong id="logic-score-text">0 / 100</strong>
+            </div>
+            <div class="score-bar">
+              <div id="logic-score-fill" class="score-bar-fill" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="logic-summary" id="logic-summary">
+            Menunggu data untuk menjalankan evaluasi logika...
+          </div>
+
+          <ul id="logic-rules-list" class="logic-list"></ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
